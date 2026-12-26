@@ -1,0 +1,60 @@
+﻿СМЫШЛЯЕВ  /  ШЕСТЬ ЗАДАНИЙ
+
+ОПТИМИЗАЦИЯ
+
+1. Книжный каталог. Распакуйте readroom.local в отдельную папку. Для запуска с PHP 8.3 и SQLite откройте PowerShell в папке с artisan и выполните команды ниже. Они предназначены для новой распакованной копии.
+
+$php = 'C:\OSPanel\modules\PHP-8.3\php.exe'
+Copy-Item .env.example .env
+New-Item database/catalog.sqlite -ItemType File
+$env:DB_CONNECTION = 'sqlite'
+$env:DB_DATABASE = (Resolve-Path database/catalog.sqlite).Path
+& $php artisan key:generate
+& $php artisan migrate
+& $php artisan db:seed --class='Database\Seeders\PracticeSeeder'
+& $php artisan serve --host=127.0.0.1 --port=8010
+
+Откройте http://127.0.0.1:8010/books. Остановите сервер сочетанием Ctrl+C и закройте консоль перед запуском других проектов. Уже установленный домен readroom.local показывает прежнюю версию.
+
+2. Статьи и 3. Автосалон. Распакуйте оба архива так, чтобы папки lab1 и lab2 лежали рядом с START.bat. При первой установке откройте PowerShell рядом с START.bat и выполните команды для создания локальных настроек.
+
+foreach ($lab in 'lab1','lab2') {
+    Push-Location $lab
+    if (!(Test-Path .env)) {
+        Copy-Item .env.example .env
+        & 'C:\OSPanel\modules\PHP-7.4\php.exe' artisan key:generate
+    }
+    Pop-Location
+}
+
+Включите MySQL 8.4 в OSPanel и запустите START.bat. Потребуется PHP 7.4.
+Статьи — http://127.0.0.1:8001/articles
+Автосалон — http://127.0.0.1:8002/
+Статьи используют встроенную базу SQLite. Для автосалона в lab2/.env указан локальный MySQL 127.0.1.17 и база smishlyaev_autosalon. На другом ПК проверьте адрес и параметры входа. Установщик импортирует примеры в пустую базу.
+
+ТЕСТИРОВАНИЕ
+
+4. Ресторан. В Excel два листа по пять сценариев. Последние две колонки отражают проверку в Chromium на отдельной SQLite.
+5. Автотесты. Для просмотра откройте playwright-report/index.html в папке с тестами. Для повторного запуска используйте отдельную копию сайта, поскольку тесты добавляют записи. В папке restaurant-lab из архива сайта откройте новую консоль PowerShell.
+
+$php = 'C:\OSPanel\modules\PHP-8.3\php.exe'
+Copy-Item .env.example .env
+New-Item database/qa.sqlite -ItemType File
+$env:DB_CONNECTION = 'sqlite'
+$env:DB_DATABASE = (Resolve-Path database/qa.sqlite).Path
+& $php artisan key:generate
+& $php artisan migrate
+& $php -S 127.0.0.1:18071 -t public
+
+Во второй консоли в папке «5 — restaurant-tests» выполните команды с установленным Node.js и npm.
+
+npm ci
+npx playwright install chromium
+$env:BASE_URL = 'http://127.0.0.1:18071'
+npm test
+
+Повторный запуск обновляет отчёт. Для остановки сервера нажмите Ctrl+C в первой консоли.
+6. Библиотека. Откройте PNG для просмотра диаграммы вариантов использования.
+
+Дополнительно. Магазин «Полка» вынесен отдельно. Распакуйте архив, откройте Polka и запустите START.bat. Инструкция и тесты находятся внутри.
+Комплект предназначен для локального использования. Локальные настройки создаются из .env.example.
